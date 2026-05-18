@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>异构算力资源调度系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- 头部导航 -->
+        <header class="header">
+            <h1>异构算力资源调度系统</h1>
+            <nav class="nav">
+                <button id="dashboardBtn" class="nav-btn active">仪表板</button>
+                <button id="resourcesBtn" class="nav-btn">资源管理</button>
+                <button id="tasksBtn" class="nav-btn">任务调度</button>
+                <button id="modelsBtn" class="nav-btn">模型管理</button>
+            </nav>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 仪表板视图 -->
+            <section id="dashboardView" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>总资源数</h3>
+                        <p id="totalResources">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>可用资源</h3>
+                        <p id="availableResources">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>运行中任务</h3>
+                        <p id="runningTasks">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>待处理任务</h3>
+                        <p id="pendingTasks">0</p>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>资源类型分布</h3>
+                        <canvas id="resourceTypeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>资源状态分布</h3>
+                        <canvas id="resourceStatusChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 资源管理视图 -->
+            <section id="resourcesView" class="view">
+                <div class="section-header">
+                    <h2>资源管理</h2>
+                    <button id="addResourceBtn" class="btn-primary">添加资源</button>
+                </div>
+
+                <div class="filters">
+                    <select id="resourceTypeFilter">
+                        <option value="">所有类型</option>
+                        <option value="cpu">CPU</option>
+                        <option value="gpu">GPU</option>
+                        <option value="npu">NPU</option>
+                    </select>
+                    <select id="resourceStatusFilter">
+                        <option value="">所有状态</option>
+                        <option value="available">可用</option>
+                        <option value="busy">忙碌</option>
+                        <option value="maintenance">维护中</option>
+                        <option value="offline">离线</option>
+                    </select>
+                </div>
+
+                <table class="resource-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                            <th>规格</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resourcesTableBody">
+                        <!-- 动态加载资源数据 -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 任务调度视图 -->
+            <section id="tasksView" class="view">
+                <div class="section-header">
+                    <h2>任务调度</h2>
+                    <button id="submitTaskBtn" class="btn-primary">提交任务</button>
+                </div>
+
+                <div class="filters">
+                    <select id="taskStatusFilter">
+                        <option value="">所有状态</option>
+                        <option value="pending">待处理</option>
+                        <option value="running">运行中</option>
+                        <option value="completed">已完成</option>
+                    </select>
+                </div>
+
+                <table class="task-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>状态</th>
+                            <th>类型</th>
+                            <th>优先级</th>
+                            <th>提交时间</th>
+                            <th>资源</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody">
+                        <!-- 动态加载任务数据 -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 模型管理视图 -->
+            <section id="modelsView" class="view">
+                <div class="section-header">
+                    <h2>模型管理</h2>
+                    <button id="uploadModelBtn" class="btn-primary">上传模型</button>
+                </div>
+
+                <div class="upload-section">
+                    <div class="upload-area" id="modelUploadArea">
+                        <p>拖拽模型文件到此处或点击选择文件</p>
+                        <input type="file" id="modelFileInput" accept=".onnx,.pb,.pth,.ckpt,.h5" multiple>
+                    </div>
+
+                    <div class="upload-info">
+                        <p>支持的格式: ONNX, Protobuf, PyTorch, Checkpoint, HDF5</p>
+                        <p>最大文件大小: 1GB</p>
+                    </div>
+                </div>
+
+                <table class="model-table">
+                    <thead>
+                        <tr>
+                            <th>名称</th>
+                            <th>大小</th>
+                            <th>格式</th>
+                            <th>上传时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modelsTableBody">
+                        <!-- 动态加载模型数据 -->
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- 添加资源模态框 -->
+    <div id="addResourceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>添加新资源</h2>
+            <form id="addResourceForm">
+                <div class="form-group">
+                    <label for="resourceName">资源名称:</label>
+                    <input type="text" id="resourceName" required>
+                </div>
+                <div class="form-group">
+                    <label for="resourceType">资源类型:</label>
+                    <select id="resourceType" required>
+                        <option value="cpu">CPU</option>
+                        <option value="gpu">GPU</option>
+                        <option value="npu">NPU</option>
+                    </select>
+                </div>
+                <div id="resourceSpecsFields">
+                    <!-- 根据资源类型动态显示规格字段 -->
+                </div>
+                <button type="submit" class="btn-primary">添加资源</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 提交任务模态框 -->
+    <div id="submitTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>提交新任务</h2>
+            <form id="submitTaskForm">
+                <div class="form-group">
+                    <label for="taskName">任务名称:</label>
+                    <input type="text" id="taskName" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskType">任务类型:</label>
+                    <select id="taskType" required>
+                        <option value="training">训练</option>
+                        <option value="inference">推理</option>
+                        <option value="data_processing">数据处理</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">优先级:</label>
+                    <select id="taskPriority">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                        <option value="critical">紧急</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="requiredResourceType">所需资源类型:</label>
+                    <select id="requiredResourceType">
+                        <option value="">自动分配</option>
+                        <option value="cpu">CPU</option>
+                        <option value="gpu">GPU</option>
+                        <option value="npu">NPU</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="minCores">最小核心数:</label>
+                    <input type="number" id="minCores" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="minMemory">最小内存 (MB):</label>
+                    <input type="number" id="minMemory" min="1" value="1024">
+                </div>
+                <button type="submit" class="btn-primary">提交任务</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

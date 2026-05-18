@@ -1,0 +1,8 @@
+echo "node_modules/
+*.log
+.env
+.DS_Store
+Thumbs.db
+dist/
+build/
+coverage/" > .gitignore
